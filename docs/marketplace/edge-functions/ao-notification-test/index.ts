@@ -13,8 +13,14 @@ Deno.serve(async(req:Request)=>{
  const who=await fetch(project+'/auth/v1/user',{headers:{apikey:anon,Authorization:auth},signal:AbortSignal.timeout(10000)});
  if(!who.ok)return out(403,{error:'Not authorised'});
  const admin=await rpc('admin_access',{},anon,auth);if(!admin.ok||await admin.json()!==true)return out(403,{error:'Admin access required'});
- const apiKey=Deno.env.get('AO_RESEND_TEST_KEY')||'',from=Deno.env.get('AO_EMAIL_FROM')||'',allow=(Deno.env.get('AO_EMAIL_TEST_ALLOWLIST')||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
- if(Deno.env.get('AO_EMAIL_TEST_ENABLED')!=='true'||!apiKey.startsWith('re_')||!/^marketplace@automation-outlet\.co\.uk$/.test(from)||allow.length<1||allow.length>2||allow.some(s=>!/^\S+@\S+\.\S+$/.test(s)))return out(503,{error:'Internal email delivery is disabled or not configured'});
+ const apiKey=(Deno.env.get('AO_RESEND_TEST_KEY')||'').trim(),from=(Deno.env.get('AO_EMAIL_FROM')||'').trim(),allow=(Deno.env.get('AO_EMAIL_TEST_ALLOWLIST')||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+ const problems:string[]=[];
+ if(Deno.env.get('AO_EMAIL_TEST_ENABLED')?.trim()!=='true')problems.push('AO_EMAIL_TEST_ENABLED must be true');
+ if(!apiKey.trim().startsWith('re_'))problems.push('AO_RESEND_TEST_KEY is missing or not a Resend key');
+ if(from.trim()!=='marketplace@automation-outlet.co.uk')problems.push('AO_EMAIL_FROM must match the approved sender');
+ if(allow.length<1||allow.length>2||allow.some(s=>!/^\S+@\S+\.\S+$/.test(s)))problems.push('AO_EMAIL_TEST_ALLOWLIST must contain one or two comma-separated email addresses');
+ if(problems.length)return out(503,{error:'Configuration: '+problems.join('; ')});
+
  const input=await req.json();const target=input?.notification_id;if(typeof target!=='string'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target)))return out(400,{error:'Select one notification'});
  const srv='Bearer '+service;const claim=await rpc('claim_notification_test',{target,allowed_emails:allow},service,srv);if(!claim.ok)return out(409,{error:'Notification not eligible, already attempted or test limit reached'});
  const [n]=await claim.json();if(!n||!allow.includes(n.recipient_email.toLowerCase()))return out(500,{error:'Recipient guard rejected claim'});
