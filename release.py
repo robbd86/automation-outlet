@@ -130,6 +130,11 @@ def clean_html() -> None:
             if "</main>" not in text:
                 raise RuntimeError("Homepage main element not found for stock discovery")
             text = text.replace("</main>", STOCK_DISCOVERY_HOME + "\n</main>", 1)
+        if path.name == "index.html" and 'id="marketOpen"' not in text:
+            if "<main>" not in text:
+                raise RuntimeError("Homepage main element not found for marketplace banner")
+            banner = (ROOT / "_blocks/marketplace_banner.html").read_text(encoding="utf-8")
+            text = text.replace("<main>", "<main>\n" + banner, 1)
         path.write_text(text, encoding="utf-8")
 
 
