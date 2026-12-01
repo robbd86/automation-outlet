@@ -20,7 +20,7 @@ export function validateListing(input){
  const qty=String(input.quantity??'');if(!/^\d{1,5}$/.test(qty)||Number(qty)<1||Number(qty)>10000)throw Error('Quantity must be 1–10,000');
  out.quantity=Number(qty);return out;
 }
-const cols='id,manufacturer,part_number,title,category,condition,description,price_pence,quantity,vat_treatment,delivery,region,status,created_at,updated_at';
+const cols='id,manufacturer,part_number,title,category,condition,description,price_pence,quantity,vat_treatment,delivery,region,status,created_at,updated_at,expires_at';
 export function createListingClient(client,auth){
  const db=client.schema('marketplace');
  const user=()=>auth.verifiedUser();
@@ -32,6 +32,10 @@ export function createListingClient(client,auth){
  async submit(id){const u=await user();return check(await db.from('listings').update({status:'pending'}).eq('id',id).eq('seller_id',u.id).eq('status','draft').select(cols).single())},
  async withdrawDraft(id){const u=await user();return check(await db.from('listings').update({status:'withdrawn'}).eq('id',id).eq('seller_id',u.id).in('status',['draft','rejected']).select(cols).single())},
  async cancelPending(id){const u=await user();return check(await db.from('listings').update({status:'withdrawn'}).eq('id',id).eq('seller_id',u.id).eq('status','pending').select(cols).single())},
+ async action(id,action,revision){await user();return check(await db.rpc('seller_listing_action',{target:id,action,revision}))},
+ async bulk(batch,items){await user();const r=await db.rpc('seller_import',{batch,items});if(r.error)throw Error(r.error.message);return r.data},
+ async metrics(){await user();return check(await db.rpc('seller_listing_metrics'))},
+ async matches(){await user();return check(await db.rpc('seller_wanted_matches'))},
  async browse(){return check(await db.from('listings').select(cols).eq('status','published').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(200))}
  };
 }
