@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {themeCSS} from './ao-theme.mjs';
 const host=process.env.VERCEL_URL;
 if(process.env.VERCEL_ENV!=='preview'||!/^ao-marketplace-preview-[a-z0-9-]+\.vercel\.app$/.test(host||''))throw new Error('Only isolated Vercel preview builds may activate authentication');
 const settings=JSON.parse(readFileSync('preview-settings.json','utf8'));
@@ -15,6 +16,6 @@ const bundle=pack.files.find(f=>f.path==='dist/umd/supabase.js')||pack.files.fin
 if(!bundle)throw new Error('Official browser bundle missing');
 execFileSync('tar',['-xzf',join('sdk',pack.filename),'-O','package/'+bundle.path],{stdio:['ignore','pipe','inherit'],maxBuffer:10*1024*1024});
 writeFileSync('dist/vendor.js',execFileSync('tar',['-xzf',join('sdk',pack.filename),'-O','package/'+bundle.path],{maxBuffer:10*1024*1024}));
-for(const f of ['account.html','account-ui.mjs','auth-client.mjs','listings.html','listing-ui.mjs','listing-client.mjs','admin.html','admin-ui.mjs','index.html','marketplace-ui.mjs','wanted.html','wanted-ui.mjs','seller-csv.mjs','safety-controls.mjs','safety-ui.mjs','safety.html','marketplace-policies.html'])copyFileSync(f,join('dist',f));
+for(const f of ['account.html','account-ui.mjs','auth-client.mjs','listings.html','listing-ui.mjs','listing-client.mjs','admin.html','admin-ui.mjs','index.html','marketplace-ui.mjs','wanted.html','wanted-ui.mjs','seller-csv.mjs','safety-controls.mjs','safety-ui.mjs','safety.html','marketplace-policies.html']) {if(f.endsWith('.html')){const h=readFileSync(f,'utf8');writeFileSync(join('dist',f),h.replace('</head>','<style>'+themeCSS+'</style></head>'));}else copyFileSync(f,join('dist',f));}
 writeFileSync('dist/account-config.mjs','export const allowedHost='+JSON.stringify(host)+';\nexport const projectUrl='+JSON.stringify(settings.projectUrl)+';\nexport const publishableKey='+JSON.stringify(settings.publishableKey)+';\nexport const enablePreviewTesting=true;\nexport const createClient=(...args)=>globalThis.supabase.createClient(...args);\n');
 console.log('Isolated preview account build; SDK '+pack.version+'; integrity '+pack.integrity);
