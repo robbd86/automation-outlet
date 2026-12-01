@@ -1,3 +1,4 @@
+import { startValuation } from "../lib/valuation.mjs";
 import { timingSafeEqual } from "node:crypto";
 import { appendInventoryEvent, listInventoryEvents, newReservationId, reservationIsAllocated } from "../lib/inventory-ledger.mjs";
 import { listProducts } from "../lib/stock-read.mjs";
@@ -39,6 +40,7 @@ export default async function handler(request, response) {
   }
 
   const body = parseBody(request);
+  if (body.valuation === true) return startValuation(body,response);
   const checkoutMode = String(body.checkoutMode || "sandbox");
   if (!["sandbox", "live", "live_commissioning"].includes(checkoutMode)) {
     return json(response, 400, { error: "Invalid checkout mode." });

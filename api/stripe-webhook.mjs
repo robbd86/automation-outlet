@@ -255,6 +255,14 @@ async function processPaidCheckout(event, channel, secret) {
       return json(502, { error: `Could not verify the paid AO ${environment} session.` });
     }
 
+    if (isLive && session.metadata?.ao_service === "valuation") {
+      if (session.metadata.ao_order_status === "awaiting_valuation" && session.metadata.ao_order_issue) return json(200,{received:true,duplicate:true});
+      const detail=await stripeOrderDetail(session.id,secret);
+      const issue=await createOrFindOrderNotification(detail);
+      if (!issue?.number) throw new Error("valuation_notification_missing");
+      await updateStripeSessionMetadata(session.id,secret,{ao_order_status:"awaiting_valuation",ao_order_issue:issue.number,ao_order_repo:orderRepoName()},`ao-valuation-${session.id}`);
+      return json(200,{received:true,recorded:true,stockChanged:false});
+    }
     const reservationId = String(session.metadata?.ao_reservation_id || "");
     if (isLive && !reservationId) {
       return json(503, { error: "Live inventory reservation unavailable; retry delivery." });
