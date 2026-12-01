@@ -233,7 +233,8 @@ TRUST = '''<section style="padding:2.4rem 0">
 
 # ---- HOME (landing page, not a scroll) ----
 home_body = (
-    TICKER
+    BLOCK('marketplace_banner')
+    + TICKER
     + hero("Industrial Automation Parts &middot; Obsolescence Support &middot; UK Wide",
            "Find the <em>automation part</em> you need. Fast.",
            "<strong>Search AO stock or send us the exact part number.</strong> We supply new, used and obsolete PLCs, HMIs, drives and controls from our own stock and a growing supplier network. Engineer-run, with clear condition and test status on every item.",

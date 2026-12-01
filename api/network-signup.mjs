@@ -1,3 +1,4 @@
+import marketplace from "../lib/marketplace-signup.mjs";
 import quickCheckHandler from "../lib/obsolescence-check.mjs";
 import quickCheckAdmin from "../lib/quick-check-admin.mjs";
 import quickCheckUnsubscribe from "../lib/quick-check-unsubscribe.mjs";
@@ -333,6 +334,7 @@ function originAllowed(request) {
 }
 
 export default async function handler(request, response) {
+  if (request.query?.marketplace === '1') return marketplace(request,response);
   if (request.query?.quickCheck === "1") return quickCheckHandler(request,response);
   if (request.query?.quickDesk === "1") return quickCheckAdmin(request,response);
   if (request.query?.quickUnsub === "1") return quickCheckUnsubscribe(request,response);
