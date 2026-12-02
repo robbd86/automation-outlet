@@ -96,6 +96,9 @@ def force_noindex(text: str, page_name: str) -> str:
 def clean_html() -> None:
     for path in ROOT.glob("*.html"):
         text = path.read_text(encoding="utf-8")
+        if path.name == "marketplace.html":
+            # The standalone service has its own navigation and footer.
+            continue
         if is_private_page(path.name):
             text = force_noindex(text, path.name)
         else:
@@ -135,7 +138,20 @@ def clean_html() -> None:
             text, count = re.subn(r"<main\b[^>]*>", lambda m: m.group(0) + "\n" + banner, text, count=1, flags=re.I)
             if count != 1:
                 raise RuntimeError("Homepage main element not found for marketplace banner")
+        if not is_private_page(path.name):
+            # Add the separate service entry to legacy static page menus too.
+            def add_marketplace_link(match):
+                nav = match.group(0)
+                if '/marketplace.html' in nav:
+                    return nav
+                link = '<a href="/marketplace.html">Marketplace</a>'
+                return nav.replace('</nav>', link + '</nav>', 1)
+            text = re.sub(r'<nav\\b[^>]*class="[^"]*(?:nav-links|mobile-menu)[^"]*"[^>]*>[\\s\\S]*?</nav>', add_marketplace_link, text, flags=re.I)
         path.write_text(text, encoding="utf-8")
+    css_path = ROOT / "styles.css"
+    css = css_path.read_text(encoding="utf-8")
+    if "AO MARKETPLACE NAV FIT" not in css:
+        css_path.write_text(css + "\\n/* AO MARKETPLACE NAV FIT */\\n@media (max-width:1339px){header:not(.mp-header) .nav-links{display:none}header:not(.mp-header) .nav-toggle{display:flex}header:not(.mp-header) .mobile-menu.open{display:flex}}@media (min-width:1340px){header:not(.mp-header) .nav-toggle{display:none}header:not(.mp-header) .mobile-menu{display:none}}\\n", encoding="utf-8")
 
 
 def public_route(page_name: str) -> str:
