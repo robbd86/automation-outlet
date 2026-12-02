@@ -3,3 +3,6 @@ Thumbs.db
 node_modules/
 .vercel/
 .env*
+docs/marketplace/protected-preview/preview-settings.json
+docs/marketplace/protected-preview/dist/
+docs/marketplace/protected-preview/sdk/

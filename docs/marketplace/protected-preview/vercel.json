@@ -1,0 +1,70 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/catalogue",
+      "destination": "/api/catalog?kind=catalogue"
+    },
+    {
+      "source": "/equipment/:arg",
+      "destination": "/api/catalog?kind=listing&arg=:arg"
+    },
+    {
+      "source": "/manufacturers/:arg",
+      "destination": "/api/catalog?kind=manufacturer&arg=:arg"
+    },
+    {
+      "source": "/categories/:arg",
+      "destination": "/api/catalog?kind=category&arg=:arg"
+    },
+    {
+      "source": "/wanted-parts",
+      "destination": "/api/catalog?kind=wanted-index"
+    },
+    {
+      "source": "/wanted-parts/:arg",
+      "destination": "/api/catalog?kind=wanted&arg=:arg"
+    },
+    {
+      "source": "/catalogue-photo/:arg/:slot.jpg",
+      "destination": "/api/catalog?kind=photo&arg=:arg&slot=:slot"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/catalog?kind=sitemap"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/catalog?kind=robots"
+    }
+  ],
+  "buildCommand": "node build-preview.mjs",
+  "outputDirectory": "dist",
+  "installCommand": "echo No dependency install required"
+}
