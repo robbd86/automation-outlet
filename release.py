@@ -146,12 +146,12 @@ def clean_html() -> None:
                     return nav
                 link = '<a href="/marketplace.html">Marketplace</a>'
                 return nav.replace('</nav>', link + '</nav>', 1)
-            text = re.sub(r'<nav\\b[^>]*class="[^"]*(?:nav-links|mobile-menu)[^"]*"[^>]*>[\\s\\S]*?</nav>', add_marketplace_link, text, flags=re.I)
+            text = re.sub(r'<nav\b[^>]*class="[^"]*(?:nav-links|mobile-menu)[^"]*"[^>]*>[\s\S]*?</nav>', add_marketplace_link, text, flags=re.I)
         path.write_text(text, encoding="utf-8")
     css_path = ROOT / "styles.css"
     css = css_path.read_text(encoding="utf-8")
     if "AO MARKETPLACE NAV FIT" not in css:
-        css_path.write_text(css + "\\n/* AO MARKETPLACE NAV FIT */\\n@media (max-width:1339px){header:not(.mp-header) .nav-links{display:none}header:not(.mp-header) .nav-toggle{display:flex}header:not(.mp-header) .mobile-menu.open{display:flex}}@media (min-width:1340px){header:not(.mp-header) .nav-toggle{display:none}header:not(.mp-header) .mobile-menu{display:none}}\\n", encoding="utf-8")
+        css_path.write_text(css + "\n/* AO MARKETPLACE NAV FIT */\n@media (max-width:1339px){header:not(.mp-header) .nav-links{display:none}header:not(.mp-header) .nav-toggle{display:flex}header:not(.mp-header) .mobile-menu.open{display:flex}}@media (min-width:1340px){header:not(.mp-header) .wrap.nav{max-width:1460px;padding-inline:24px}header:not(.mp-header) .nav-toggle{display:none}header:not(.mp-header) .mobile-menu{display:none}}\n", encoding="utf-8")
 
 
 def public_route(page_name: str) -> str:
