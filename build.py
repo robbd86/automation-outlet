@@ -40,6 +40,7 @@ NAV = [
     ("Buy stock", "/buy-stock.html"),
     ("Obsolete parts", "/obsolete-parts-sourcing.html"),
     ("Services", "/services.html"),
+    ("Marketplace", "/marketplace.html"),
     ("Contact", "/contact.html"),
 ]
 
@@ -54,6 +55,7 @@ FOOTER_LINKS = [
     ("Stock valuation", "/surplus-stock-valuation.html"),
     ("Terms of sale", "/terms.html"),
     ("Returns &amp; refunds", "/returns.html"),
+    ("Marketplace", "/marketplace.html"),
     ("Privacy notice", "/privacy.html"),
 ]
 
