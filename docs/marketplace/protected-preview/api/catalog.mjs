@@ -1,3 +1,4 @@
+import {inStock} from '../marketplace-stock.mjs';
 import {stockResult} from '../ao-stock.mjs';
 import {uuid,targetId,listingPath,wantedPath,listingPage,wantedPage,browsePage,sitemap,frame} from '../catalog-render.mjs';
 const edge='https://hsitmryzukpldqenfhcu.supabase.co/functions/v1/ao-catalog-preview';
@@ -25,7 +26,7 @@ export default async function handler(req,res){
  if(kind==='listing'||kind==='wanted'){
  const id=targetId(arg);if(!id)return missing();
  const r=await call({kind,target:id});if(r.status===404)return missing();if(!r.ok)throw Error('upstream');
- const data=await r.json();if(data.id!==id)return missing();
+ const data=await r.json();if(data.id!==id||(kind==='listing'&&!inStock(data)))return missing();
  const path=kind==='listing'?listingPath(data):wantedPath(data);
  if(arg!==path.split('/').at(-1)){res.statusCode=308;res.setHeader('Location',path);return res.end()}
  return html(200,kind==='listing'?listingPage(data,origin):wantedPage(data,origin));

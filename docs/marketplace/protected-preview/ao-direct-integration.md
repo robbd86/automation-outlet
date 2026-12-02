@@ -10,6 +10,8 @@ The seller filter offers All listings, AO Direct and Independent sellers. The ex
 
 ## Refresh and failure behaviour
 
+Out-of-stock items are excluded entirely, not displayed as sold cards. This applies to both seller types, catalogue groups, sitemap entries and independent equipment detail routes. Missing, invalid, zero or negative quantities and explicit sold/unavailable statuses are excluded. Independent availability is also refreshed every minute; an open advert disappears if it is no longer available.
+
 Each page load, search, visible-tab return and 60-second visible-tab interval reads the stock adapter. It replaces the AO stock set, so removed, sold, inactive and zero-quantity items disappear after the source updates. Price and image changes replace the previous values. AO refreshes preserve an open independent advert.
 
 The upstream shop endpoint already deducts reservations and sales. Its existing cache allows 60 seconds plus up to 300 seconds of stale-while-revalidate; with the marketplace refresh, a change can take approximately seven minutes to appear. The shop remains authoritative and rechecks availability during its checkout. This integration does not reserve stock or promise availability.
@@ -24,7 +26,7 @@ The development branch is `feature/ao-direct-stock-readonly`, based on `feature/
 
 ## Stock synchronisation checks
 
-33 marketplace tests pass locally and during the isolated Vercel build. They cover stock mapping, live updates, deletion, sold/draft/zero-quantity filtering, duplicate records, unsafe images, malformed/oversized responses, the default-off switch, failure handling, independent/AO merging, seller filtering, part-number search, sorting, HTML escaping, canonical links and sitemap exclusion. Existing authentication, CSV, listing validation, catalogue and QR tests also pass.
+35 marketplace tests pass locally and during the isolated Vercel build. They cover stock mapping, live updates, deletion, sold/draft/zero-quantity filtering, duplicate records, unsafe images, malformed/oversized responses, the default-off switch, failure handling, independent/AO merging, seller filtering, part-number search, sorting, HTML escaping, canonical links and sitemap exclusion. Existing authentication, CSV, listing validation, catalogue and QR tests also pass.
 
 The deployed adapter returned 122 available AO products on 2 December 2026. This is a live read, not a seeded stock snapshot.
 

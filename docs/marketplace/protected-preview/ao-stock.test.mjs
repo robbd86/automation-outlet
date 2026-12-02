@@ -4,8 +4,26 @@ import {normalizeStock,fetchStock,stockResult,stockSource,safeImage} from './ao-
 import {mergeListings,filterListings} from './marketplace-stock.mjs';
 import {browsePage,sitemap} from './catalog-render.mjs';
 import handler from './api/ao-stock.mjs';
+import catalogueHandler from './api/catalog.mjs';
 const p={id:'unit-1',slug:'siemens-unit-1',title:'PLC <img src=x onerror=alert(1)>',brand:'Siemens',partNumber:'6ES7-123',category:'PLC I/O module',condition:'Used - untested',priceGbp:12.34,quantity:1,status:'active',imageUrl:'https://i.ebayimg.com/images/test.webp',createdAt:'2026-01-01'};
 const response=products=>new Response(JSON.stringify({products}),{headers:{'Content-Type':'application/json'}});
+test('unavailable items never enter merged results, catalogue groups or sitemap',()=>{
+ const direct=normalizeStock({products:[p]})[0], independent={...direct,id:'49632e04-ff63-461b-9e7f-305a953e1a7e',manufacturer:'Unavailable maker',part_number:'SOLD-ITEM',category:'Unavailable category',quantity:0};
+ const unavailable=[independent,{...independent,quantity:-1},{...independent,quantity:null},{...independent,quantity:'1'},{...independent,quantity:1,status:'sold'},{...independent,quantity:1,status:'out_of_stock'}];
+ assert.equal(mergeListings(unavailable,[{...direct,quantity:0},direct]).length,1);
+ assert.equal(filterListings([...unavailable,direct]).length,1);
+ const data={listings:unavailable,direct:[{...direct,quantity:0}]},html=browsePage(data,'https://preview.test');
+ assert.ok(!html.includes('SOLD-ITEM'));assert.ok(!html.includes('Unavailable maker'));assert.ok(!html.includes('Unavailable category'));assert.ok(!html.includes('View in AO shop'));assert.ok(!sitemap(data,'https://preview.test').includes(independent.id));
+});
+test('an out-of-stock equipment URL returns not found instead of a listing or redirect',async t=>{
+ const keys=['VERCEL_URL','VERCEL_ENV','AO_CATALOG_PREVIEW_TOKEN'],previous=keys.map(k=>process.env[k]),oldFetch=globalThis.fetch;
+ t.after(()=>{globalThis.fetch=oldFetch;keys.forEach((k,i)=>{if(previous[i]===undefined)delete process.env[k];else process.env[k]=previous[i]})});
+ process.env.VERCEL_URL='ao-marketplace-preview-test.vercel.app';process.env.VERCEL_ENV='preview';process.env.AO_CATALOG_PREVIEW_TOKEN='a'.repeat(64);
+ const id='49632e04-ff63-461b-9e7f-305a953e1a7e';globalThis.fetch=async()=>new Response(JSON.stringify({id,quantity:0,title:'Unavailable test item'}));
+ const headers={};let body='';const res={setHeader:(k,v)=>headers[k]=v,end:v=>body=v};
+ await catalogueHandler({method:'GET',url:'/equipment/'+id,query:{kind:'listing',arg:id}},res);
+ assert.equal(res.statusCode,404);assert.ok(!headers.Location);assert.ok(!body.includes('Unavailable test item'));
+});
 test('uses fixed public GET without credentials, redirects refused, bounded timeout',async()=>{const rows=await fetchStock(async(url,opts)=>{assert.equal(url,stockSource);assert.equal(opts.method,'GET');assert.equal(opts.redirect,'error');assert.ok(!('Authorization' in opts.headers));assert.ok(opts.signal);return response([p])});assert.equal(rows[0].canonical_url,'https://www.automation-outlet.co.uk/stock/siemens-unit-1');assert.equal(rows[0].price_pence,1234);assert.equal(rows[0].category,'I/O modules');assert.equal(rows[0].seller_type,'ao-direct');assert.ok(!('seller_id' in rows[0]))});
 test('removes sold, drafts, deleted, reserved-out, malformed, duplicate and invalid prices',()=>{assert.equal(normalizeStock({products:[p,p,{...p,id:'sold',status:'sold'},{...p,id:'draft',status:'draft'},{...p,id:'zero',quantity:0},{...p,id:'bad',priceGbp:null},{...p,id:'nan',priceGbp:NaN},null]}).length,1);assert.deepEqual(normalizeStock({products:[]}),[]);assert.throws(()=>normalizeStock({}));assert.equal(normalizeStock({products:[{...p,slug:'',brand:'MOXA',partNumber:'EDS-308'}]})[0].canonical_url,'https://www.automation-outlet.co.uk/stock/moxa-eds-308')});
 test('price, image and quantity update on next read; removed items disappear',async()=>{const a=await fetchStock(async()=>response([p]));const b=await fetchStock(async()=>response([{...p,priceGbp:50,quantity:4,imageUrl:'https://i.ebayimg.com/changed.webp'}]));assert.equal(b[0].id,a[0].id);assert.equal(b[0].price_pence,5000);assert.equal(b[0].quantity,4);assert.match(b[0].image_url,/changed/);assert.deepEqual(await fetchStock(async()=>response([])),[])});

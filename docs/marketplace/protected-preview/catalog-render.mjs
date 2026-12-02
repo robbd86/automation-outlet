@@ -1,4 +1,4 @@
-import {isDirect} from './marketplace-stock.mjs';
+import {isDirect,inStock} from './marketplace-stock.mjs';
 import {themeCSS} from './ao-theme.mjs';
 export const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +33,7 @@ export function wantedPage(r,origin){
 }
 const group=(rows,key)=>[...new Map(rows.map(r=>[slug(r[key]),r[key]])).values()].sort((a,b)=>a.localeCompare(b,'en-GB'));
 export function browsePage(data,origin,kind='catalogue',filter=''){
- const listings=[...(data.listings||[]),...(data.direct||[])],wanted=data.wanted||[],makers=group(listings,'manufacturer'),categories=group(listings,'category');
+ const listings=[...(data.listings||[]),...(data.direct||[])].filter(inStock),wanted=data.wanted||[],makers=group(listings,'manufacturer'),categories=group(listings,'category');
  let heading='Industrial automation equipment',path='/catalogue',rows=listings;
  if(kind==='manufacturer'){const value=makers.find(v=>slug(v)===filter);if(!value)return null;heading=value+' equipment';path=manufacturerPath(value);rows=listings.filter(r=>slug(r.manufacturer)===filter)}
  if(kind==='category'){const value=categories.find(v=>slug(v)===filter);if(!value)return null;heading=value+' equipment';path=categoryPath(value);rows=listings.filter(r=>slug(r.category)===filter)}
@@ -43,6 +43,6 @@ export function browsePage(data,origin,kind='catalogue',filter=''){
  return frame({title:heading+' | AO Marketplace',description:'Browse '+heading.toLowerCase()+' and contact suppliers directly on Automation Outlet Marketplace.',origin,path,body:(data.stockState==='unavailable'?'<p role="status">AO Direct stock temporarily unavailable. Independent adverts remain available.</p>':'')+(data.independentUnavailable?'<p role="status">Independent adverts temporarily unavailable.</p>':'')+'<h1>'+esc(heading)+'</h1><p>Find approved listings by manufacturer and industrial part number. Classified adverts only.</p>'+links+'<p class="muted">'+rows.length+' current preview result(s)</p><div class="cards">'+(cards||'<p>No current requests or listings.</p>')+'</div>'});
 }
 export function sitemap(data,origin){
- const l=data.listings||[],w=data.wanted||[],entries=[['/catalogue'],['/wanted-parts'],...group(l,'manufacturer').map(v=>[manufacturerPath(v)]),...group(l,'category').map(v=>[categoryPath(v)]),...l.map(r=>[listingPath(r),r.updated_at]),...w.map(r=>[wantedPath(r),r.updated_at])];
+ const l=(data.listings||[]).filter(inStock),w=data.wanted||[],entries=[['/catalogue'],['/wanted-parts'],...group(l,'manufacturer').map(v=>[manufacturerPath(v)]),...group(l,'category').map(v=>[categoryPath(v)]),...l.map(r=>[listingPath(r),r.updated_at]),...w.map(r=>[wantedPath(r),r.updated_at])];
  return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries.map(([p,d])=>'<url><loc>'+esc(origin+p)+'</loc>'+(d?'<lastmod>'+esc(String(d).slice(0,10))+'</lastmod>':'')+'</url>').join('')+'</urlset>';
 }
