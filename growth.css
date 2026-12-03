@@ -130,3 +130,12 @@
   body:has(.growth-home) .wa-float{display:none}
   body:has(.growth-home) .ao-analytics-settings{position:static;display:block;width:max-content;max-width:calc(100% - 24px);margin:12px 14px 20px auto;opacity:.9;box-shadow:none;font-size:12px;padding:8px 11px}
 }
+
+/* Exact-match results on the homepage part finder. */
+.growth-finder-body .growth-part-status{margin:12px 0 0}
+.growth-part-status:empty,.growth-part-results[hidden]{display:none}
+.growth-part-results{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;max-height:19rem;overflow:auto}
+.growth-part-results li{min-width:0;border:1px solid #3878b1;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.growth-finder-body .growth-part-results p{margin:6px 0}
+.growth-part-results a{color:#afe0ff;text-decoration:underline;font-weight:700}
+.growth-part-results a:focus-visible{outline:2px solid #afe0ff;outline-offset:3px}
