@@ -8,11 +8,14 @@
 <div class="growth-assurance"><span>UK-based controls engineer</span><span>Selective purchase or consignment</span><span>Verified parts and condition details</span></div>
 <p style="margin-top:18px;color:#cbdcf2;font-size:.95rem">Keeping older PLCs running? <a href="/obsolescence-check.html" style="color:#9ec9ff;font-weight:700;text-decoration:underline">Check up to 5 part numbers free →</a></p>
 </div>
-<aside class="growth-finder" aria-label="Request a hard-to-find part">
+<aside class="growth-finder" aria-label="Find a part by manufacturer order number">
 <div class="growth-finder-head"><strong>AO / Part finder</strong><span class="growth-online">Enquiries open</span></div>
-<div class="growth-finder-body"><div class="growth-kicker">Need a specific component?</div><h2>Start with the part number.</h2><p>Enter the manufacturer's full order code. We'll check our own listings and available sourcing routes; we'll confirm price and availability before you commit.</p>
-<form action="/obsolete-parts-sourcing.html#find-part" method="get" role="search"><label for="growthPartNumber">Manufacturer order / part number</label><input id="growthPartNumber" name="part" type="search" maxlength="100" placeholder="e.g. 6ES7315-2AG10-0AB0" autocomplete="off" required><button class="growth-btn" type="submit">Continue to sourcing enquiry →</button></form>
-</div><div class="growth-finder-foot">No automatic stock claim or checkout. We verify condition, price and lead time for the actual unit offered.</div>
+<div class="growth-finder-body"><div class="growth-kicker">Need a specific component?</div><h2>Start with the part number.</h2><p>Enter the manufacturer’s full order code to check AO stock. If we don’t have an exact match, we’ll take you to a prefilled sourcing enquiry.</p>
+<form id="growthPartFinder" action="/obsolete-parts-sourcing.html#find-part" method="get" role="search"><label for="growthPartNumber">Manufacturer order / part number</label><input id="growthPartNumber" name="part" type="search" maxlength="100" placeholder="e.g. 6ES7315-2AG10-0AB0" autocomplete="off" required><button class="growth-btn" type="submit">Check AO stock →</button></form>
+<p id="growthPartStatus" class="growth-part-status" role="status"></p>
+<ul id="growthPartResults" class="growth-part-results" aria-label="Exact stock matches" hidden></ul>
+<script type="module" src="/ao-home-part-finder.mjs"></script>
+</div><div class="growth-finder-foot">The product page shows condition, delivery and buying options. Availability is confirmed before purchase.</div>
 </aside>
 </div></section>
 <div class="growth-wrap"><div class="growth-bar" aria-label="How Automation Outlet can help"><div class="growth-bar-item"><strong>Available now</strong><span>Shop AO-listed stock with published condition and buying details</span></div><div class="growth-bar-item"><strong>Sourced on request</strong><span>Hard-to-find parts checked against suppliers before quotation</span></div><div class="growth-bar-item"><strong>Engineer-led</strong><span>Advice on exact order numbers, revisions and legacy platforms</span></div></div></div>
