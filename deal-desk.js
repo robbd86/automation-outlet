@@ -102,8 +102,8 @@ function dateTimeLabel(value) {
       }).format(date);
 }
 
-async function api(method = "GET", body) {
-  const response = await fetch("/api/deal-desk", {
+async function api(method = "GET", body, view = "") {
+  const response = await fetch("/api/deal-desk" + (view ? "?view="+encodeURIComponent(view) : ""), {
     method,
     headers: {
       Accept: "application/json",
@@ -127,6 +127,8 @@ function lockDesk() {
   state.key = "";
   state.enquiries = [];
   state.selectedIssue = null;
+  document.getElementById("paidValuationList").replaceChildren();
+  document.getElementById("paidValuationStatus").textContent = "";
   sessionStorage.removeItem("aoDealDeskKey");
   appSection.hidden = true;
   loginSection.hidden = false;
@@ -144,6 +146,7 @@ async function loadDesk() {
     state.enquiries = data.enquiries || [];
     showApp();
     render();
+    await loadPaidValuations();
     if (state.selectedIssue) selectEnquiry(state.selectedIssue);
   } finally {
     button.disabled = false;
@@ -748,4 +751,45 @@ lockButton.addEventListener("click", lockDesk);
 
 if (state.key) {
   loadDesk().catch(() => lockDesk());
+}
+
+
+const paidStatusNames={"paid":"Paid","awaiting-info":"Awaiting information","in-progress":"Valuation in progress","report-delivered":"Report delivered"};
+function valuationReportTemplate(v){
+ return "Automation Outlet | Stock valuation\nCustomer: "+v.customer+"\nBooking: #"+v.issueNumber+"\n\nIndicative desktop market assessment (not guaranteed offers or sale prices).\n\n"+v.inventory.map(i=>i.part+" | Qty "+i.qty+" | "+i.condition+"\nTrade range: £___–£___\nResale range: £___–£___\nDemand / confidence / evidence: ___\nRecommended selling route: ___").join("\n\n")+"\n\nOverall recommendation: ___";
+}
+async function loadPaidValuations(){
+ const list=document.getElementById("paidValuationList"),status=document.getElementById("paidValuationStatus"),key=state.key;
+ status.textContent="Loading paid valuations…";
+ try{
+  const data=await api("GET",undefined,"valuations");
+  if(state.key!==key||!key)return;
+  const rows=data.valuations||[],active=rows.filter(v=>!v.refunded&&v.status!=="report-delivered");
+  status.textContent=active.length+" awaiting fulfilment · "+rows.length+" recorded";
+  list.replaceChildren();
+  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  for(const v of rows){
+   const box=document.createElement("details");box.className="valuation-box";box.style.cssText="padding:.85rem;margin:.65rem 0";
+   if(active.length===1&&active[0].issueNumber===v.issueNumber)box.open=true;
+   const overdue=!v.refunded&&v.status!=="report-delivered"&&v.dueDate&&v.dueDate<today;
+   const disabled=v.refunded?" disabled":"";
+   box.innerHTML="<summary style='cursor:pointer;font-weight:700'>#"+esc(v.issueNumber)+" · "+esc(v.customer)+" · "+esc(v.amount)+" · "+esc(v.refunded?v.payment:paidStatusNames[v.status])+(overdue?" · OVERDUE":"")+"</summary>"+
+    "<p style='margin:.7rem 0'>"+esc(v.email)+" | "+esc(v.package)+" | Booked "+esc(dateLabel(v.bookedAt))+"</p>"+
+    "<p>Early start: <b>"+(v.earlyStart?"Agreed":"Not agreed — wait until cancellation period ends")+"</b> · Target "+esc(v.workingDays)+" working days from sufficient information and permitted start.</p>"+
+    "<p>"+esc(v.confirmation)+" Check Resend delivery before work.</p>"+
+    "<div class='valuation-table'><table style='width:100%;text-align:left'><thead><tr><th>Part number</th><th>Qty</th><th>Condition</th></tr></thead><tbody>"+v.inventory.map(i=>"<tr><td>"+esc(i.part)+"</td><td>"+esc(i.qty)+"</td><td>"+esc(i.condition)+"</td></tr>").join("")+"</tbody></table></div>"+
+    "<div class='field'><label>Status<select data-field='status'"+disabled+">"+Object.entries(paidStatusNames).map(([k,label])=>"<option value='"+k+"'"+(v.status===k?" selected":"")+">"+label+"</option>").join("")+"</select></label></div>"+
+    "<div class='field'><label>Actual permitted start date<input type='date' data-field='startDate' value='"+esc(v.startDate)+"'"+disabled+"></label><label>Target delivery date (exclude UK bank holidays)<input type='date' data-field='dueDate' value='"+esc(v.dueDate)+"'"+disabled+"></label></div>"+
+    "<div class='field'><label>Internal notes / report draft<textarea data-field='notes' rows='7' maxlength='10000'"+disabled+">"+esc(v.notes)+"</textarea></label></div>"+
+    "<div class='desk-header-actions' style='flex-wrap:wrap;gap:.5rem'><button type='button' class='btn' data-action='save'"+disabled+">Save progress</button><button type='button' class='btn ghost' data-action='template'"+disabled+">Insert report template</button><button type='button' class='btn ghost' data-action='copy'>Copy draft</button><button type='button' class='btn ghost' data-action='alert'"+(v.refunded||v.status==="report-delivered"?" disabled":"")+">Ensure internal email sent</button></div>"+
+    "<p data-result role='status' style='margin-top:.5rem'></p><p>Mark Report delivered only after emailing the approved report. Discuss managed resale separately if appropriate.</p>";
+   const result=box.querySelector("[data-result]"),get=n=>box.querySelector("[data-field='"+n+"']");
+   box.querySelector("[data-action='template']").onclick=()=>{if(get("notes").value.trim()&&!confirm("Replace the current draft with a blank template?"))return;get("notes").value=valuationReportTemplate(v);};
+   box.querySelector("[data-action='copy']").onclick=async()=>{try{await navigator.clipboard.writeText(get("notes").value);result.textContent="Draft copied; no email sent."}catch{result.textContent="Copy unavailable; select and copy manually."}};
+   const action=async(button,input)=>{button.disabled=true;try{const r=await api("PATCH",{issueNumber:v.issueNumber,...input},"valuations");if(state.key!==key)return;if(input.action==="alert"){result.textContent=r.alreadySent?"Internal alert already recorded; no duplicate sent.":"Internal alert accepted by email service.";}else{await loadPaidValuations();status.textContent="Progress saved.";}}catch(e){result.textContent=e.message;}finally{button.disabled=false;}};
+   box.querySelector("[data-action='save']").onclick=e=>action(e.currentTarget,{status:get("status").value,startDate:get("startDate").value,dueDate:get("dueDate").value,notes:get("notes").value});
+   box.querySelector("[data-action='alert']").onclick=e=>action(e.currentTarget,{action:"alert"});
+   list.append(box);
+  }
+ }catch(e){if(state.key===key){list.replaceChildren();status.textContent="Paid valuations unavailable: "+e.message;}}
 }

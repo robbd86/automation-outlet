@@ -1,4 +1,5 @@
 import { sendValuationConfirmation } from "../lib/valuation-confirmation.mjs";
+import { ensureValuationOwnerAlert } from "../lib/paid-valuations.mjs";
 import Stripe from "stripe";
 import { appendInventoryEvent, listInventoryEvents, reservationStates } from "../lib/inventory-ledger.mjs";
 import { createOrFindOrderNotification, orderRepoName, updateOrderNotificationRefundStatus } from "../lib/order-notification.mjs";
@@ -258,7 +259,10 @@ async function processPaidCheckout(event, channel, secret) {
 
     if (isLive && session.metadata?.ao_service === "valuation") {
       if (["refunded","partially_refunded"].includes(session.metadata.ao_order_status)) return json(200,{received:true,ignored:true});
-      if (session.metadata.ao_order_status === "awaiting_valuation" && session.metadata.ao_order_issue && session.metadata.ao_confirmation_email_id) return json(200,{received:true,duplicate:true});
+      if (session.metadata.ao_order_status === "awaiting_valuation" && session.metadata.ao_order_issue && session.metadata.ao_confirmation_email_id) {
+        await ensureValuationOwnerAlert(session,Number(session.metadata.ao_order_issue),secret);
+        return json(200,{received:true,duplicate:true});
+      }
       let emailId=session.metadata.ao_confirmation_email_id;
       if (!emailId) {
         emailId=await sendValuationConfirmation(session,event.created);
@@ -268,7 +272,8 @@ async function processPaidCheckout(event, channel, secret) {
       const detail=await stripeOrderDetail(session.id,secret);
       const issue=await createOrFindOrderNotification(detail);
       if (!issue?.number) throw new Error("valuation_notification_missing");
-      await updateStripeSessionMetadata(session.id,secret,{ao_order_status:"awaiting_valuation",ao_order_issue:issue.number,ao_order_repo:orderRepoName()},`ao-valuation-${session.id}`);
+      const recorded=await updateStripeSessionMetadata(session.id,secret,{ao_order_status:"awaiting_valuation",ao_order_issue:issue.number,ao_order_repo:orderRepoName()},`ao-valuation-${session.id}`);
+      await ensureValuationOwnerAlert(recorded,Number(issue.number),secret);
       return json(200,{received:true,recorded:true,stockChanged:false,confirmationSent:true});
     }
     const reservationId = String(session.metadata?.ao_reservation_id || "");
