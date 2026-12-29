@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Feed · Automation Outlet</title>
+    <style>
+      :root {
+        --blue: #1458e6;
+        --ink: #101d32;
+        --muted: #596b82;
+        --line: #e0e7f0;
+        --pale: #f2f6fc;
+        --card: white;
+        --soft: #eaf1ff;
+        --alert: #b23816;
+        --accent: #12725d;
+        --tint: #e2f7ef;
+        --shadow: 0 2px 4px #162c4a05;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --blue: #8fb5ff;
+          --ink: #f3f6fe;
+          --muted: #a1b1c9;
+          --line: #2a384e;
+          --pale: #0b111c;
+          --card: #131e2e;
+          --soft: #1c3052;
+          --alert: #ff9d7e;
+          --accent: #6bdeb8;
+          --tint: #123d36;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--pale);
+        color: var(--ink);
+        font:
+          15px/1.46 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      textarea,
+      a {
+        font: inherit;
+        color: inherit;
+        touch-action: manipulation;
+      }
+      button,
+      a {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        min-height: 44px;
+        padding: 0 12px;
+        background: none;
+        border: 0;
+        border-radius: 12px;
+        font-size: 14px;
+        text-decoration: none;
+        font-weight: 600;
+        transition:
+          background 0.13s,
+          transform 0.13s;
+      }
+      button:active {
+        transform: scale(0.965);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+      button:hover,
+      a:hover {
+        background: var(--pale);
+      }
+      :focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 2px;
+      }
+      svg {
+        width: 21px;
+        height: 21px;
+        flex: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        letter-spacing: -1.1px;
+        font-size: 29px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.55px;
+        line-height: 1.23;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      small,
+      .quiet {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      strong {
+        font-weight: 650;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+      .wrap {
+        max-width: 660px;
+        margin: auto;
+        padding: 0 16px;
+      }
+      header,
+      nav {
+        background: var(--card);
+        z-index: 3;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        border-bottom: 1px solid var(--line);
+        padding-top: env(safe-area-inset-top);
+      }
+      header .row {
+        height: 63px;
+        gap: 6px;
+      }
+      .ico {
+        width: 44px;
+        flex: none;
+        padding: 0;
+        color: var(--muted);
+      }
+      header .ico {
+        color: var(--ink);
+      }
+      .logo {
+        padding: 0;
+        gap: 9px;
+        font-weight: 750;
+        font-size: 18px;
+        letter-spacing: -0.7px;
+      }
+      .logo:hover {
+        background: none;
+      }
+      .logo b {
+        color: var(--blue);
+      }
+      .logo svg {
+        width: 37px;
+        height: 37px;
+        stroke: none;
+      }
+      .badge {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.25px;
+        line-height: 1.2;
+        border-radius: 7px;
+        padding: 6px 8px;
+        color: var(--blue);
+        background: var(--soft);
+        min-height: auto;
+      }
+      #mode {
+        position: relative;
+      }
+      #mode:before {
+        content: "";
+        position: absolute;
+        inset: -10px -2px;
+      }
+      #account span {
+        background: var(--ink);
+        color: var(--card);
+        border-radius: 100%;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      main.wrap {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom));
+      }
+      .heading {
+        padding: 20px 2px 16px;
+      }
+      .heading .quiet {
+        margin-top: 1px;
+      }
+      #searchbar {
+        margin: 0 0 14px;
+      }
+      input,
+      textarea {
+        min-width: 0;
+        display: block;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        min-height: 46px;
+        width: 100%;
+        font-size: 16px;
+        padding: 10px 12px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 176px;
+      }
+      #list {
+        display: grid;
+        gap: 13px;
+      }
+      article,
+      .empty {
+        padding: 18px 20px 13px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .type {
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        background: var(--soft);
+        color: var(--blue);
+        width: 44px;
+        height: 44px;
+        flex: none;
+      }
+      .type svg {
+        width: 24px;
+        height: 24px;
+      }
+      .green {
+        color: var(--accent);
+        background: var(--tint);
+      }
+      .amber {
+        color: var(--alert);
+        background: color-mix(in srgb, var(--alert) 10%, var(--card));
+      }
+      .line {
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: -0.15px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 12.5px;
+        margin-top: 1px;
+      }
+      article h2 {
+        margin: 15px 0 5px;
+      }
+      .excerpt {
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      .meta {
+        margin-top: 12px;
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 5px 9px;
+        background: var(--pale);
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .due {
+        color: var(--alert);
+        background: color-mix(in srgb, var(--alert) 9%, var(--card));
+      }
+      .actions {
+        display: flex;
+        margin-top: 16px;
+        padding-top: 11px;
+        border-top: 1px solid var(--line);
+        align-items: center;
+        gap: 5px;
+      }
+      .actions button {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .actions svg {
+        width: 18px;
+        height: 18px;
+      }
+      .primary,
+      .actions .primary {
+        background: #1458e6;
+        color: #fff;
+        border-radius: 30px;
+        padding: 0 18px;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .primary:hover {
+        background: #124ac0;
+      }
+      .actions .primary {
+        margin-right: auto;
+      }
+      .ico[aria-pressed="true"],
+      .link {
+        color: var(--blue);
+      }
+      .ico[aria-pressed="true"] svg {
+        fill: currentColor;
+      }
+      nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-top: 1px solid var(--line);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      nav .wrap {
+        display: flex;
+        justify-content: space-around;
+        padding: 0 6px;
+      }
+      nav button {
+        flex: 1;
+        flex-direction: column;
+        gap: 4px;
+        min-height: 70px;
+        color: var(--muted);
+        font-size: 12px;
+        position: relative;
+      }
+      nav button[aria-current] {
+        color: var(--blue);
+      }
+      nav button[aria-current]:before {
+        content: "";
+        width: 32px;
+        height: 3px;
+        border-radius: 0 0 6px 6px;
+        position: absolute;
+        top: 0;
+        background: var(--blue);
+      }
+      nav svg {
+        width: 23px;
+        height: 23px;
+      }
+      nav button[aria-current] svg {
+        stroke-width: 2.3;
+      }
+      dialog {
+        padding: 0;
+        border: 0;
+        border-radius: 22px;
+        background: var(--card);
+        color: var(--ink);
+        width: min(540px, 96vw);
+        max-height: 89dvh;
+        overscroll-behavior: contain;
+        overflow-wrap: anywhere;
+      }
+      dialog::backdrop {
+        background: #09172977;
+        backdrop-filter: blur(3px);
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      .sheet {
+        padding: 0 21px calc(22px + env(safe-area-inset-bottom));
+      }
+      .sheetTop {
+        background: var(--card);
+        position: sticky;
+        top: 0;
+        padding: 12px 0;
+        z-index: 1;
+      }
+      .box {
+        background: var(--pale);
+        padding: 14px;
+        border-radius: 14px;
+        font-size: 14px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .item {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+        font-size: 14px;
+      }
+      .item:last-child {
+        border: 0;
+      }
+      .sheet .choice {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 14px;
+        padding: 13px;
+        border: 1px solid var(--line);
+      }
+      #toast {
+        position: fixed;
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--card);
+        min-height: 48px;
+        max-width: 92vw;
+        width: max-content;
+        padding: 3px 14px;
+        font-size: 14px;
+        box-shadow: 0 6px 20px #0b1e3730;
+        z-index: 5;
+      }
+      #toast button:hover {
+        background: transparent;
+        text-decoration: underline;
+      }
+      .empty {
+        text-align: center;
+        padding: 44px 16px;
+      }
+      .empty p {
+        margin: 8px auto 14px;
+      }
+      #note {
+        text-align: center;
+        margin: 18px auto;
+        max-width: 390px;
+      }
+      .end {
+        padding: 5px 0 0;
+      }
+      @media (max-width: 600px) {
+        dialog {
+          margin: auto 0 0;
+          width: 100%;
+          max-width: 100%;
+          border-radius: 22px 22px 0 0;
+        }
+        .wrap {
+          padding: 0 11px;
+        }
+        article {
+          padding: 15px 16px 10px;
+          border-radius: 18px;
+        }
+        .heading {
+          padding: 16px 5px 14px;
+        }
+        .actions button {
+          padding: 0 9px;
+        }
+        header .row {
+          gap: 3px;
+          height: 58px;
+        }
+        .logo {
+          font-size: 16px;
+          gap: 6px;
+        }
+        .logo svg {
+          width: 33px;
+          height: 33px;
+        }
+        .actions .primary {
+          padding: 0 15px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+      }
+      @media (max-width: 380px) {
+        .logo .word {
+          display: none;
+        }
+        .actions button {
+          padding: 0 6px;
+          font-size: 12px;
+          gap: 4px;
+        }
+        .actions .primary {
+          padding: 0 11px;
+          font-size: 13px;
+        }
+        .actions {
+          gap: 1px;
+        }
+        article {
+          padding-inline: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <button class="logo" data-act="home" aria-label="Automation Outlet feed">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#1458e6" />
+            <path fill="white" d="M3 28 13 12h5l3 16h-4.7l-.5-3h-6l-1.7 3zm9-7h3.3l-.6-4.5z" />
+            <path
+              fill="white"
+              fill-rule="evenodd"
+              d="M30 12C19 12 17 28 27 28S40 12 30 12m-.4 4.3c4.8 0 2.4 7.5-1.8 7.5s-2-7.5 1.8-7.5"
+            /></svg
+          ><span class="word">Automation <b>Outlet</b></span>
+        </button>
+        <div class="grow"></div>
+        <button class="badge" data-act="account" id="mode">Demo</button>
+        <button
+          id="search"
+          data-act="search"
+          class="ico"
+          aria-label="Search feed"
+          aria-expanded="false"
+        ></button>
+        <button id="account" class="ico" data-act="account" aria-label="Account and settings">
+          <span>RD</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row between heading">
+        <div>
+          <h1 id="title">Your feed</h1>
+          <p class="quiet" id="summary" aria-live="polite"></p>
+        </div>
+        <button id="reload" class="ico" data-act="refresh" aria-label="Refresh feed"></button>
+      </div>
+      <div id="searchbar" hidden>
+        <input
+          id="query"
+          type="search"
+          aria-label="Search current view"
+          placeholder="Search by part, name or reference"
+        />
+      </div>
+      <section id="list" aria-label="Work items"></section>
+      <p id="note" class="quiet"></p>
+    </main>
+    <nav aria-label="Feed views"><div class="wrap" id="tabs"></div></nav>
+    <div class="row" id="toast" role="status" hidden></div>
+    <dialog id="sheet" aria-labelledby="dialogTitle"><div class="sheet" id="inside"></div></dialog>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const paths = {
+        home: "M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z",
+        time: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2",
+        save: "M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5Z",
+        reviewed: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7.5 12l3 3 6-6",
+        check: "m5 12 4 4 10-10",
+        close: "m6 6 12 12M6 18 18 6",
+        search: "M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M16 16l6 6",
+        refresh: "M20 5v6h-6 M20 11a8.5 8.5 0 1 0-1.8 6.8",
+        file: "M5 3h9l5 5v13H5z M14 3v5h5 M9 12h6 M9 16h4",
+        box: "m3 7 9-5 9 5v10l-9 5-9-5Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
+        layers: "m2 7 10-5 10 5-10 5Z M2 12l10 5 10-5 M2 17l10 5 10-5",
+        target: "M21 12a9 9 0 1 1-9-9 M17 12a5 5 0 1 1-5-5 M12 12l9-9 M17 3v4h4",
+        copy: "M9 9h12v12H9Z M5 15H3V3h12v2",
+        arrow: "M4 12h16m-6-6 6 6-6 6",
+        lock: "M5 10h14v11H5Z M8 10V7a4 4 0 0 1 8 0v3",
+        swap: "M3 7h18l-4-4M21 17H3l4 4",
+        bolt: "M14 2 3 14h8l-1 8 11-13h-8z",
+      };
+      const icon = (n) =>
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + paths[n] + '"/></svg>';
+      const escapeText = (s) =>
+        String(s ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const londonDay = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/London",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      });
+      const today = () => londonDay.format(new Date());
+      const offset = (days) =>
+        new Date(Date.parse(today()) + 86400000 * days).toISOString().slice(0, 10);
+      function dateLabel(day) {
+        if (day === today()) return "today";
+        if (day === offset(1)) return "tomorrow";
+        if (!Number.isFinite(Date.parse(day))) return "date unknown";
+        return new Date(day).toLocaleDateString("en-GB", {
+          timeZone: "Europe/London",
+          day: "numeric",
+          month: "short",
+        });
+      }
+      const gbp = (n) =>
+        Number(n) > 0
+          ? Number(n).toLocaleString("en-GB", {
+              style: "currency",
+              currency: "GBP",
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 0,
+            })
+          : "";
+
+      // Entries are projections of the existing Deal Desk. No remote writes.
+      function seller(s) {
+        const a = s.admin || {},
+          items = s.items || [],
+          first = items[0] || {},
+          contact = s.contact || {};
+        const price = gbp(s.expectedPriceGbp),
+          follow = a.nextFollowUp || "";
+        const name = contact.company || contact.name || "Seller",
+          managed = s.preference === "revenue-share";
+        const label = first.partNumber || first.equipmentType || "stock list";
+        const title =
+          [first.manufacturer, label].filter(Boolean).join(" ") +
+          (items.length > 1 ? " + " + (items.length - 1) + " more" : "");
+        const units = items.reduce((n, i) => n + (Number(i.quantity) || 1), 0);
+        const closed =
+          s.issueState === "closed" || ["declined", "won", "consignment", "closed"].includes(a.status);
+        const when = s.updatedAt || s.submittedAt || s.createdAt;
+        const kind = managed ? "Consignment" : "Seller enquiry";
+        const request = price
+          ? "Could you confirm the current availability and send any recent photos showing the full part numbers and condition?"
+          : "Could you let me know what price you have in mind for the stock? We work from sellers’ expectations and offer a separate paid valuation service if you need help pricing it.";
+        return {
+          id: "s" + s.issueNumber,
+          rev: when || a.status,
+          ref: s.reference || "Seller #" + s.issueNumber,
+          kind,
+          icon: managed ? "layers" : "box",
+          name,
+          when,
+          title,
+          closed,
+          due: follow,
+          priority: a.priority === "high" ? 2 : 3,
+          stage: a.status || "new",
+          body: follow
+            ? "Follow up with the seller about this stock."
+            : !price
+              ? "Ask for the seller’s price before considering an offer."
+              : managed
+                ? "Check the requested net return before agreeing terms."
+                : "Review the asking price and condition before replying.",
+          chips: [
+            price ? (managed ? "Target net " : "Asking ") + price : "Price needed",
+            units + " unit" + (units === 1 ? "" : "s"),
+            first.condition,
+          ],
+          info: [
+            contact.name,
+            contact.email,
+            contact.phone,
+            s.postcode,
+            s.availability,
+            s.logistics,
+            s.notes,
+            a.internalNotes && "Internal notes · " + a.internalNotes,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          parts: items.map((i) =>
+            [i.quantity + " ×", i.manufacturer, i.partNumber || i.equipmentType, i.condition]
+              .filter(Boolean)
+              .join(" "),
+          ),
+          draft:
+            a.offerDraft?.emailText ||
+            "Hi " +
+              (contact.name?.trim().split(/\s+/)[0] || "there") +
+              ",\n\nThanks for getting in touch. " +
+              request +
+              "\n\nKind regards,\nRob\nAutomation Outlet",
+        };
+      }
+      function valuation(v) {
+        const items = v.inventory || [],
+          count = items.length;
+        const parts = items.map((i) => [i.qty + " ×", i.part, i.condition].filter(Boolean).join(" "));
+        return {
+          id: "v" + v.issueNumber,
+          rev: [v.status, v.dueDate, v.startDate, v.updatedAt, count].join("-"),
+          ref: "Booking #" + v.issueNumber,
+          kind: "Paid valuation",
+          name: v.customer || "Customer",
+          icon: "file",
+          when: v.bookedAt,
+          priority: 1,
+          due: v.dueDate,
+          stage: v.refunded ? "refunded" : v.status,
+          closed: v.refunded || v.status === "report-delivered",
+          title: count
+            ? "Value " + count + " part number" + (count === 1 ? "" : "s")
+            : "Request the inventory",
+          body:
+            v.status === "awaiting-info" || !count
+              ? "Check what’s missing from the customer’s list."
+              : !v.earlyStart
+                ? "Check the permitted start date before starting work."
+                : "Review the inventory and confirm the report deadline.",
+          chips: [v.package, items[0]?.part],
+          parts,
+          info: [
+            v.email,
+            v.amount,
+            v.confirmation,
+            v.earlyStart
+              ? "Early start agreed."
+              : "Early start not agreed. Check the cancellation period first.",
+            v.startDate && "Permitted start · " + v.startDate,
+            v.notes,
+          ]
+            .filter(Boolean)
+            .join("\n"),
+          draft:
+            !count || v.status === "awaiting-info"
+              ? "Hi there,\n\nThanks for booking your valuation. Could you confirm the outstanding part numbers, quantities and condition so I can complete the assessment?\n\nKind regards,\nRob"
+              : "",
+        };
+      }
+      function examples() {
+        const ago = (m) => new Date(Date.now() - m * 60000).toISOString();
+        const lot = seller({
+          issueNumber: 34,
+          reference: "AO-034",
+          contact: { name: "Sam Taylor", company: "Fenland Converting" },
+          submittedAt: ago(27),
+          expectedPriceGbp: 1450,
+          preference: "revenue-share",
+          notes: "Unused spares from a completed upgrade. Seller can dispatch directly.",
+          items: [
+            {
+              manufacturer: "Mitsubishi",
+              partNumber: "MR-J4-20B-RJ",
+              condition: "New boxed",
+              quantity: 4,
+            },
+            {
+              manufacturer: "Mitsubishi",
+              partNumber: "MR-J4-10B-RJ",
+              condition: "New boxed",
+              quantity: 2,
+            },
+          ],
+        });
+        const rows = [
+          valuation({
+            issueNumber: 24,
+            customer: "Eastgate Packaging",
+            bookedAt: ago(12),
+            dueDate: today(),
+            earlyStart: true,
+            status: "paid",
+            package: "Stock valuation",
+            inventory: [
+              "6ES7315-2AG10-0AB0",
+              "6ES7321-1BH02-0AA0",
+              "NX-DA2605",
+              "MR-J4-10B-RJ",
+              "CJ1W-ID261",
+            ].map((part) => ({ part, qty: 1, condition: "Used" })),
+          }),
+          lot,
+          {
+            id: "m1",
+            kind: "Breakers",
+            icon: "layers",
+            name: "Brookside Cartons",
+            ref: "BR-12",
+            title: "Folder gluer coming offline",
+            body: "Four labels are unreadable. Ask for close-ups before matching buyers.",
+            chips: ["12 components", "8 identified"],
+            when: ago(61),
+            info: "The seller is planning a line removal in six weeks. Confirm the minimum return and availability before listing.",
+            draft:
+              "Hi, thanks for the photos of the folder gluer. Could you send close-ups of labels 3, 5, 8 and 11 and confirm your minimum return for the lot?\n\nThanks, Rob",
+          },
+          {
+            id: "m2",
+            kind: "Bounty",
+            icon: "target",
+            name: "Westfield Controls",
+            ref: "BO-05",
+            title: "Siemens S7-400 CPU",
+            body: "A finder has located a possible match. Confirm the revision before quoting.",
+            chips: ["£950 limit", "£210 potential margin"],
+            when: ago(104),
+            info: "£950 budget less £600 for the unit, £65 in costs and a £75 finder’s reward. £210 remains before overheads.",
+            draft:
+              "Hi, could you confirm the full order code, hardware revision and dispatch date? A clear label photo would be helpful.\n\nThanks, Rob",
+          },
+          seller({
+            issueNumber: 33,
+            contact: { name: "Alex Jones", company: "North Mill Engineering" },
+            items: [{ manufacturer: "Omron", quantity: 3, partNumber: "NX-DA2605", condition: "Used" }],
+            submittedAt: ago(194),
+          }),
+          {
+            id: "m3",
+            kind: "Exchange",
+            icon: "swap",
+            name: "Meadow Works",
+            ref: "EX-08",
+            title: "Servo amplifier funding",
+            body: "£520 in cleared proceeds against a £649 purchase. Check the outstanding £129.",
+            chips: ["£129 shortfall"],
+            when: ago(224),
+            info: "No equipment has been reserved. Confirm the amount before agreeing a purchase.",
+            draft:
+              "Hi, would you prefer to wait for another sale or discuss covering the remaining £129, subject to availability?\n\nThanks, Rob",
+          },
+          {
+            id: "m4",
+            kind: "Black Box",
+            icon: "bolt",
+            name: "Riverside Print",
+            ref: "BB-04",
+            title: "Did the replacement fix the fault?",
+            body: "Check the outcome of a drive replacement.",
+            when: ago(360),
+            chips: ["Lenze 8400"],
+            draft:
+              "Hi, did the replacement resolve the problem, or did you find another cause? Thanks for any feedback.\n\nRob",
+          },
+          {
+            id: "m5",
+            kind: "Resurrection",
+            icon: "layers",
+            name: "Demand register",
+            ref: "RE-03",
+            title: "Legacy display enquiries",
+            body: "Three sites need the same display. Compare revisions before approaching a repair partner.",
+            when: ago(450),
+            chips: ["3 sites"],
+            info: "Interest only. No funds or commitments collected.",
+          },
+        ];
+        return rows.map((x) => ({ ...x, rev: "demo-1" }));
+      }
+      const tabs = [
+        ["home", "Feed"],
+        ["time", "Later"],
+        ["save", "Saved"],
+        ["reviewed", "Reviewed"],
+      ];
+      const production =
+        location.protocol === "https:" &&
+        ["automation-outlet.co.uk", "www.automation-outlet.co.uk"].includes(location.hostname);
+      let live = false,
+        rows = [],
+        tab = 0,
+        states = {},
+        drafts = {},
+        undo = null,
+        toastTimer,
+        day = today(),
+        current,
+        loading = false,
+        session = 0,
+        persistent = true;
+      const localKey = () => "ao-feed-v1-" + (live ? "desk" : "sample");
+      function loadState() {
+        states = {};
+        persistent = true;
+        try {
+          states = JSON.parse(localStorage.getItem(localKey()) || "{}") || {};
+        } catch {
+          persistent = false;
+        }
+      }
+      function persist() {
+        try {
+          localStorage.setItem(localKey(), JSON.stringify(states));
+        } catch {
+          persistent = false;
+        }
+      }
+      function view(x) {
+        const a = states[x.id] || {};
+        if (x.closed) return { ...a, done: true, later: "" };
+        const changed =
+          a.rev !== x.rev ||
+          (a.day !== today() && ((x.due && x.due <= today()) || (a.done && x.id.startsWith("v"))));
+        const later = a.later > today() && (!x.due || x.due >= a.later) ? a.later : "";
+        return changed ? { saved: a.saved } : { ...a, later };
+      }
+      function rank(x) {
+        return x.due && x.due <= today() ? 0 : (x.priority ?? 3);
+      }
+      function toast(msg, restore = null) {
+        clearTimeout(toastTimer);
+        undo = restore;
+        $("toast").innerHTML = escapeText(msg) + (undo ? '<button data-act="undo">Undo</button>' : "");
+        $("toast").hidden = false;
+        toastTimer = setTimeout(() => {
+          $("toast").hidden = true;
+          undo = null;
+        }, 5200);
+      }
+      function change(x, patch, msg) {
+        const before = states[x.id];
+        states[x.id] = { ...view(x), ...patch, rev: x.rev, day: today() };
+        persist();
+        render();
+        toast(msg, () => {
+          if (before) states[x.id] = before;
+          else delete states[x.id];
+          persist();
+          render();
+        });
+      }
+      function stamp(when) {
+        const m = Math.floor((Date.now() - Date.parse(when)) / 60000);
+        if (!Number.isFinite(m)) return "";
+        return m < 1
+          ? "Just now"
+          : m < 60
+            ? m + "m"
+            : m < 1440
+              ? Math.floor(m / 60) + "h"
+              : dateLabel(when);
+      }
+      const esc = escapeText;
+      const btn = (action, label, cls = "", symbol = "") =>
+        '<button class="' +
+        cls +
+        '" data-act="' +
+        action +
+        '">' +
+        (symbol ? icon(symbol) : "") +
+        esc(label) +
+        "</button>";
+      function card(x) {
+        const v = view(x),
+          label = x.closed
+            ? "Closed"
+            : v.done
+              ? "Reviewed"
+              : v.later
+                ? "Back " + dateLabel(v.later)
+                : x.due
+                  ? x.due < today()
+                    ? "Overdue · " + dateLabel(x.due)
+                    : "Due " + dateLabel(x.due)
+                  : "";
+        const tone = x.icon === "file" ? " green" : x.icon === "target" ? " amber" : "";
+        return (
+          '<article data-id="' +
+          esc(x.id) +
+          '"><div class="row"><span class="type' +
+          tone +
+          '">' +
+          icon(x.icon) +
+          '</span><div class="grow"><div class="line">' +
+          esc(x.kind) +
+          '</div><div class="sub">' +
+          esc(x.name) +
+          " · " +
+          esc(stamp(x.when)) +
+          '</div></div><button class="ico" data-act="save" aria-label="Save ' +
+          esc(x.title) +
+          '" aria-pressed="' +
+          !!v.saved +
+          '">' +
+          icon("save") +
+          "</button></div>" +
+          "<h2>" +
+          esc(x.title) +
+          '</h2><p class="excerpt">' +
+          esc(x.closed ? "Closed in Deal Desk. Open to review the record." : x.body) +
+          "</p>" +
+          '<div class="meta">' +
+          (label
+            ? '<span class="pill' +
+              (!v.done && rank(x) === 0 ? " due" : "") +
+              '">' +
+              esc(label) +
+              "</span>"
+            : "") +
+          x.chips
+            .filter(Boolean)
+            .map((c) => '<span class="pill">' + esc(c) + "</span>")
+            .join("") +
+          "</div>" +
+          '<div class="actions">' +
+          btn("open", v.done ? "View" : x.draft ? "Review reply" : "Review", "primary") +
+          (x.closed
+            ? ""
+            : v.done || v.later
+              ? btn("restore", "Back to feed", "", "home")
+              : (rank(x) === 0 ? "" : btn("later", "Later", "", "time")) +
+                btn("done", "Reviewed", "", "check")) +
+          "</div></article>"
+        );
+      }
+      function render() {
+        const q = $("query").value.toLowerCase().trim();
+        const selected = rows
+          .filter((x) => {
+            const v = view(x);
+            return (
+              [!v.done && !v.later, !!v.later, v.saved, v.done][tab] &&
+              (!q ||
+                [x.kind, x.name, x.ref, x.title, x.info, x.body, ...x.chips, ...(x.parts || [])]
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(q))
+            );
+          })
+          .sort((a, b) =>
+            tab === 1
+              ? view(a).later.localeCompare(view(b).later)
+              : rank(a) - rank(b) ||
+                (a.due || "z").localeCompare(b.due || "z") ||
+                Date.parse(b.when) - Date.parse(a.when),
+          );
+        $("title").textContent = tab ? tabs[tab][1] : "Your feed";
+        const n = selected.length,
+          due = selected.filter((x) => rank(x) === 0).length;
+        const late = selected.filter((x) => x.due && x.due < today()).length;
+        const dueSummary =
+          tab === 0 && due ? " · " + (late ? late + " overdue" : due + " due today") : "";
+        $("summary").textContent =
+          (q ? n + " match" + (n === 1 ? "" : "es") : n + " item" + (n === 1 ? "" : "s") + dueSummary) +
+          (live ? "" : " · Examples");
+        $("mode").textContent = live ? "Deal Desk" : "Demo";
+        $("tabs").innerHTML = tabs
+          .map(
+            ([sym, label], i) =>
+              '<button data-act="tab' +
+              i +
+              '" ' +
+              (i === tab ? 'aria-current="page"' : "") +
+              ">" +
+              icon(sym) +
+              label +
+              "</button>",
+          )
+          .join("");
+        $("list").innerHTML =
+          selected.map(card).join("") ||
+          '<div class="empty"><h2>' +
+            (q
+              ? "No matches"
+              : ["All caught up", "Nothing for later", "No saved items", "Nothing reviewed yet"][tab]) +
+            '</h2><p class="quiet">' +
+            (q
+              ? "Try another part number or name."
+              : [
+                  "No more items in this feed.",
+                  "Deferred work returns on the date you choose.",
+                  "Tap the bookmark on an item to find it here.",
+                  "Items you review appear here.",
+                ][tab]) +
+            "</p>" +
+            btn(
+              q ? "clear" : tab ? "home" : "refresh",
+              q ? "Clear search" : tab ? "Back to feed" : "Refresh feed",
+              "primary",
+            ) +
+            "</div>";
+        $("note").textContent =
+          (persistent ? "" : "Storage unavailable. Changes last until reload. ") +
+          (live
+            ? "Recent Deal Desk records · Review marks stay on this device."
+            : "Sample activity only · Nothing is sent or changed in AO.");
+      }
+
+      function sheet(title, html) {
+        $("inside").innerHTML =
+          '<div class="row between sheetTop"><h2 id="dialogTitle">' +
+          esc(title) +
+          '</h2><button class="ico" data-act="close" aria-label="Close">' +
+          icon("close") +
+          '</button></div><div class="stack">' +
+          html +
+          "</div>";
+        if (!$("sheet").open) $("sheet").showModal();
+        $("sheet").scrollTop = 0;
+      }
+      function closeSheet() {
+        if (loading && $("unlock")) {
+          session++;
+          loading = false;
+          $("reload").disabled = false;
+        }
+        $("sheet").close();
+        $("inside").replaceChildren();
+      }
+      function detail(x) {
+        const v = view(x);
+        sheet(
+          x.title,
+          '<div class="quiet">' +
+            esc([x.kind, x.ref, x.stage?.replaceAll("-", " ")].filter(Boolean).join(" · ")) +
+            "</div>" +
+            "<div><h3>" +
+            esc(x.name) +
+            "</h3>" +
+            (!x.closed ? "<p>" + esc(x.body) + "</p>" : "") +
+            "</div>" +
+            (x.info ? '<div class="box">' + esc(x.info) + "</div>" : "") +
+            (x.parts?.length
+              ? "<details " +
+                (x.parts.length < 7 ? "open" : "") +
+                "><summary>Inventory (" +
+                x.parts.length +
+                ")</summary>" +
+                x.parts.map((i) => '<div class="item">' + esc(i) + "</div>").join("") +
+                "</details>"
+              : "") +
+            (!x.closed && x.draft
+              ? '<label for="reply"><strong>Reply draft</strong> · <small>Unsent</small></label><textarea id="reply" rows="8">' +
+                esc(drafts[x.id] ?? x.draft) +
+                '</textarea><div class="row">' +
+                btn("copy", "Copy reply", "link", "copy") +
+                '<small id="copyStatus" role="status">Edits last until refresh.</small></div>'
+              : "") +
+            (live
+              ? '<a class="choice" href="/deal-desk.html">Open Deal Desk ' + icon("arrow") + "</a>"
+              : "") +
+            '<p class="quiet">Reviewing only changes this feed. No message will be sent.' +
+            (x.id.startsWith("v") && !x.closed ? " Open valuations return tomorrow." : "") +
+            "</p>" +
+            (x.closed
+              ? ""
+              : v.done || v.later
+                ? btn("restore", "Return to feed", "primary")
+                : btn("done", "Mark reviewed", "primary", "check")),
+        );
+        if ($("reply"))
+          $("reply").oninput = (e) => {
+            drafts[x.id] = e.target.value;
+            $("copyStatus").textContent = "Edited · unsent";
+          };
+      }
+      function defer(x) {
+        const choices = [1, 3, 7].filter((i) => !x.due || offset(i) <= x.due);
+        sheet(
+          "Bring back later",
+          "<p>" +
+            esc(x.title) +
+            "</p>" +
+            choices
+              .map((i) =>
+                btn(
+                  "wait" + i,
+                  i === 1 ? "Tomorrow" : "In " + i + " days · " + dateLabel(offset(i)),
+                  "choice",
+                  "time",
+                ),
+              )
+              .join("") +
+            '<label>Choose a date<input type="date" id="returnDay" min="' +
+            offset(1) +
+            '" ' +
+            (x.due ? 'max="' + esc(x.due) + '"' : "") +
+            " required></label>" +
+            btn("custom", "Set reminder", "primary") +
+            "<small>Returns to your feed when you next open it on or after this date.</small>",
+        );
+      }
+      function account() {
+        let body =
+          '<div class="box">' +
+          (live
+            ? "Connected to seller enquiries and paid valuations. Changes in this feed stay on this browser."
+            : "You’re viewing fictional examples. Try saving an item, editing a reply or putting work aside for later.") +
+          "</div>";
+        if (live)
+          body +=
+            '<a class="choice" href="/deal-desk.html">Deal Desk</a><a class="choice" href="/stock-admin.html">Stock Manager</a><a class="choice" href="/buyer-network-admin.html">Buyer Match</a><a class="choice" href="/agent-desk.html">Agent Desk</a>' +
+            btn("lock", "Lock feed", "primary", "lock");
+        else {
+          if (production)
+            body +=
+              '<form id="unlock" class="stack"><label>Deal Desk key<input id="key" type="password" required autocomplete="off"></label><button class="primary" type="submit">Open private feed</button><small id="error" role="alert"></small></form>';
+          body += btn("reset", "Reset example feed", "choice", "refresh");
+        }
+        sheet(live ? "Your workspace" : "Preview mode", body);
+        if ($("unlock"))
+          $("unlock").onsubmit = (e) => {
+            e.preventDefault();
+            connect($("key").value.trim());
+          };
+      }
+      function navigate(i) {
+        tab = i;
+        $("query").value = "";
+        $("searchbar").hidden = true;
+        $("search").setAttribute("aria-expanded", "false");
+        render();
+        window.scrollTo(0, 0);
+      }
+      function sample() {
+        session++;
+        loading = false;
+        $("reload").disabled = false;
+        live = false;
+        rows = examples();
+        drafts = {};
+        current = null;
+        undo = null;
+        $("toast").hidden = true;
+        closeSheet();
+        loadState();
+        navigate(0);
+      }
+      // Production only. Use existing admin authentication and read endpoints.
+      let secret = "";
+      function lock() {
+        secret = "";
+        try {
+          sessionStorage.removeItem("aoDealDeskKey");
+        } catch {}
+        sample();
+        toast("Locked · sample data only");
+      }
+      async function connect(key) {
+        if (!key || !production || loading) return;
+        loading = true;
+        const id = ++session;
+        const get = async (suffix, field) => {
+          const res = await fetch("/api/deal-desk" + suffix, {
+            headers: { "X-Deal-Desk-Key": key, Accept: "application/json" },
+            cache: "no-store",
+            redirect: "error",
+            signal: AbortSignal.timeout(20000),
+          });
+          if (!res.ok) throw Error("Unavailable");
+          const data = await res.json();
+          if (!Array.isArray(data[field])) throw Error("Missing results");
+          return data[field];
+        };
+        if ($("error")) $("error").textContent = "Opening Deal Desk…";
+        $("reload").disabled = true;
+        try {
+          const [s, v] = await Promise.all([
+            get("", "enquiries"),
+            get("?view=valuations", "valuations"),
+          ]);
+          if (id !== session) return;
+          const next = [...s.map(seller), ...v.map(valuation)];
+          loading = false;
+          secret = key;
+          live = true;
+          rows = next;
+          drafts = {};
+          current = null;
+          undo = null;
+          closeSheet();
+          loadState();
+          navigate(0);
+          toast("Deal Desk loaded");
+        } catch {
+          if (id !== session) return;
+          const msg = "Could not load both sources. Check your key and connection.";
+          if (live) lock();
+          if ($("error")) $("error").textContent = msg;
+          else toast(msg);
+        } finally {
+          if (id === session) {
+            loading = false;
+            $("reload").disabled = false;
+          }
+        }
+      }
+      document.addEventListener("click", async (e) => {
+        const el = e.target.closest("[data-act]");
+        if (!el) return;
+        const act = el.dataset.act,
+          article = el.closest("article");
+        if (article) current = rows.find((r) => r.id === article.dataset.id);
+        const x = current;
+        if (act.startsWith("tab")) return navigate(Number(act.slice(3)));
+        if (act === "home") return navigate(0);
+        if (act === "account") return account();
+        if (act === "lock") return lock();
+        if (act === "reset") {
+          sample();
+          states = {};
+          persist();
+          render();
+          return toast("Examples reset");
+        }
+        if (act === "close") return closeSheet();
+        if (act === "undo" && undo) {
+          undo();
+          undo = null;
+          $("toast").hidden = true;
+          return;
+        }
+        if (act === "refresh") {
+          if (live) return connect(secret);
+          rows = examples();
+          loadState();
+          render();
+          return toast("Examples refreshed");
+        }
+        if (act === "search" || act === "clear") {
+          const hidden = act === "search" && !$("searchbar").hidden;
+          $("searchbar").hidden = hidden;
+          $("search").setAttribute("aria-expanded", String(!hidden));
+          $("query").value = "";
+          if (!hidden) $("query").focus();
+          render();
+          return;
+        }
+        if (!x) return;
+        const v = view(x);
+        if (act === "open") return detail(x);
+        if (act === "save")
+          return change(x, { saved: !v.saved }, v.saved ? "Removed from saved" : "Saved");
+        if (act === "later") return defer(x);
+        if (act === "copy") {
+          const area = $("reply"),
+            status = $("copyStatus");
+          try {
+            await navigator.clipboard.writeText(area.value);
+            status.textContent = "Copied · nothing sent";
+          } catch {
+            area.focus();
+            area.select();
+            status.textContent = "Text selected. Copy manually.";
+          }
+          return;
+        }
+        if (act === "done" || act === "restore") {
+          closeSheet();
+          return change(
+            x,
+            { done: act === "done", later: "" },
+            act === "done" ? "Reviewed · feed only" : "Returned to feed",
+          );
+        }
+        if (act === "custom" || act.startsWith("wait")) {
+          if (act === "custom" && !$("returnDay").reportValidity()) return;
+          const d = act === "custom" ? $("returnDay").value : offset(Number(act.slice(4)));
+          if (d <= today() || (x.due && d > x.due)) return;
+          closeSheet();
+          change(x, { later: d, done: false }, "Back " + dateLabel(d));
+        }
+      });
+      $("search").innerHTML = icon("search");
+      $("reload").innerHTML = icon("refresh");
+      $("query").oninput = render;
+      $("sheet").addEventListener("cancel", (e) => {
+        e.preventDefault();
+        closeSheet();
+      });
+      $("sheet").addEventListener("click", (e) => {
+        if (e.target === $("sheet")) closeSheet();
+      });
+      window.addEventListener("storage", (e) => {
+        if (e.key === localKey()) {
+          loadState();
+          render();
+        }
+      });
+      function checkDay() {
+        if (day !== today()) {
+          day = today();
+          render();
+        }
+      }
+      setInterval(checkDay, 60000);
+      document.addEventListener("visibilitychange", checkDay);
+      window.addEventListener("pagehide", () => {
+        if (live || loading) lock();
+      });
+      sample();
+      if (production) {
+        let existing;
+        try {
+          existing = sessionStorage.getItem("aoDealDeskKey");
+        } catch {}
+        if (existing) connect(existing);
+        else account();
+      }
+    </script>
+  </body>
+</html>
